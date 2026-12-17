@@ -1,7 +1,15 @@
 import type { APIRoute } from 'astro';
 
-export const GET: APIRoute = ({ site }) =>
-  new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${new URL('/', site).href}</loc></url>\n  <url><loc>${new URL('/security-unblocker/', site).href}</loc></url>\n</urlset>\n`,
+// Build date, so search engines can see when pages last changed.
+const lastmod = new Date().toISOString().slice(0, 10);
+const paths = ['/', '/security-unblocker/'];
+
+export const GET: APIRoute = ({ site }) => {
+  const urls = paths
+    .map((p) => `  <url><loc>${new URL(p, site).href}</loc><lastmod>${lastmod}</lastmod></url>`)
+    .join('\n');
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
   );
+};

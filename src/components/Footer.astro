@@ -1,14 +1,30 @@
 ---
 import logoReversed from '../../brand/logo/gna-logo-horizontal-reversed.svg?url';
-import { company, principals } from '../site.config';
+import { company, principals, unblocker } from '../site.config';
+
+interface Props {
+  /** On the Security Unblocker page: logo, waitlist email and copyright only. No street address, names or phone numbers. */
+  variant?: 'home' | 'unblocker';
+}
+const { variant = 'home' } = Astro.props;
+
+const onUnblocker = variant === 'unblocker';
+const legal = onUnblocker
+  ? `© 2026 ${company.legalName}`
+  : `© 2026 ${company.legalName} · Independent healthcare consulting in New Hampshire`;
 ---
 <footer class="site-footer on-dark">
   <div class="container columns">
     <div class="col-company">
       <img class="logo" src={logoReversed} alt={company.name} width="184" height="44" />
-      <address>{company.street}<br />{company.city}, {company.region} {company.postalCode}</address>
+      {!onUnblocker && (
+        <address>{company.street}<br />{company.city}, {company.region} {company.postalCode}</address>
+      )}
+      {onUnblocker && (
+        <p class="contact"><a href={`mailto:${unblocker.waitlistEmail}`}>{unblocker.waitlistEmail}</a></p>
+      )}
     </div>
-    {principals.map((p) => (
+    {!onUnblocker && principals.map((p) => (
       <div class="col-person">
         <p class="person">{p.name}, {p.title}</p>
         <p class="contact">
@@ -18,7 +34,7 @@ import { company, principals } from '../site.config';
       </div>
     ))}
   </div>
-  <div class="container legal">© 2026 {company.legalName} · Independent healthcare consulting in New Hampshire</div>
+  <div class="container legal">{legal}</div>
 </footer>
 
 <style>
