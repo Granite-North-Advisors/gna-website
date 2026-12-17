@@ -39,7 +39,8 @@ export const fhcEmail = 'GO-NORTH-FHC@healthynh.org';
 export const unblocker = {
   path: '/security-unblocker/',
   name: 'Security Unblocker',
-  waitlistEmail: 'shawn@granitenorthadvisors.com',
+  // Shared inbox for waitlist signups. Also the Security Unblocker footer contact.
+  waitlistEmail: 'info@granitenorthadvisors.com',
   betaPriceMonthly: 79,
   standardPriceMonthly: 99,
 } as const;
