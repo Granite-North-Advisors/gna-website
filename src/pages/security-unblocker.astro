@@ -12,13 +12,63 @@ import Pricing from '../components/unblocker/Pricing.astro';
 import Faq from '../components/unblocker/Faq.astro';
 import FinalCta from '../components/unblocker/FinalCta.astro';
 import '../styles/unblocker.css';
+import { company, unblocker } from '../site.config';
+import { unblockerFaqs } from '../data/unblocker-faqs';
 
-const title = 'Security Unblocker · Answer security questionnaires before you have SOC 2 · Granite North Advisors';
+const title = 'Security Unblocker: answer security questionnaires without a SOC 2 report';
 const description =
-  'In development: honest, evidence-backed answers to enterprise security questionnaires, plus a security packet for the buyer, for small B2B software teams without a SOC 2 report. Join the beta waitlist.';
+  'In development: honest, evidence-backed answers to enterprise security questionnaires for small B2B teams without a SOC 2 report. Free beta waitlist.';
+
+// Page-specific structured data: the product and its FAQ. No service area and no price offer,
+// because the product is in development and not for sale.
+const siteUrl = new URL('/', Astro.site).href;
+const pageUrl = new URL(unblocker.path, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': siteUrl + '#org',
+      name: company.legalName,
+      alternateName: company.name,
+      url: siteUrl,
+      logo: new URL('/icon-512.png', Astro.site).href,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': pageUrl + '#webpage',
+      url: pageUrl,
+      name: title,
+      description,
+      isPartOf: { '@id': siteUrl + '#org' },
+      about: { '@id': pageUrl + '#app' },
+      mainEntity: { '@id': pageUrl + '#faq' },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': pageUrl + '#app',
+      name: unblocker.name,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: pageUrl,
+      description:
+        'In development. A planned tool for small B2B software teams without a SOC 2 report: drafts honest, evidence-backed answers to enterprise security questionnaires and assembles a security packet the team reviews and sends. Not a SOC 2 report and not an audit. Free beta waitlist.',
+      publisher: { '@id': siteUrl + '#org' },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': pageUrl + '#faq',
+      mainEntity: unblockerFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
 ---
-<Base title={title} description={description}>
-  <Header base="/" />
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <Header variant="unblocker" />
   <main id="main" tabindex="-1">
     <UHero />
     <Problem />
@@ -30,7 +80,7 @@ const description =
     <Faq />
     <FinalCta />
   </main>
-  <Footer />
+  <Footer variant="unblocker" />
   <script>
     import '../scripts/unblocker.ts';
   </script>
