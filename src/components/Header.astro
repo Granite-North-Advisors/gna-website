@@ -5,22 +5,34 @@ import { company, unblocker } from '../site.config';
 interface Props {
   /** Prefix for in-page links. Pass "/" on pages other than the home page. */
   base?: string;
+  /** Use Security Unblocker in-page links instead of the home-page sections. */
+  variant?: 'home' | 'unblocker';
 }
-const { base = '' } = Astro.props;
+const { base = '', variant = 'home' } = Astro.props;
 
-const onUnblocker = Astro.url.pathname.startsWith(unblocker.path);
+const onUnblocker = variant === 'unblocker';
 
-const links = [
-  { href: `${base}#services`, label: 'What we do', current: false },
-  { href: `${base}#approach`, label: 'How we work', current: false },
-  { href: `${base}#team`, label: 'Who we are', current: false },
-  { href: `${base}#request`, label: 'Get started', current: false },
-  { href: unblocker.path, label: unblocker.name, current: onUnblocker },
-];
+const links = onUnblocker
+  ? [
+      { href: '#top', label: unblocker.name, current: true },
+      { href: '#how', label: 'How it works', current: false },
+      { href: '#pricing', label: 'Pricing', current: false },
+      { href: '#faq', label: 'FAQ', current: false },
+      { href: '#waitlist', label: 'Join waitlist', current: false },
+    ]
+  : [
+      { href: `${base}#services`, label: 'What we do', current: false },
+      { href: `${base}#approach`, label: 'How we work', current: false },
+      { href: `${base}#team`, label: 'Who we are', current: false },
+      { href: `${base}#request`, label: 'Get started', current: false },
+      { href: unblocker.path, label: unblocker.name, current: false },
+    ];
+
+const brandHref = onUnblocker ? '#top' : base ? '/' : '#top';
 ---
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={base ? '/' : '#top'}>
+    <a class="brand" href={brandHref}>
       <img src={logo} alt={company.name} width="217" height="52" />
     </a>
     <nav aria-label="Main">
