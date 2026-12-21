@@ -1,0 +1,426 @@
+---
+// Guide page: how to answer a security questionnaire without a SOC 2 report.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/unblocker.css';
+import { company, unblocker } from '../../site.config';
+import { guideQuestionnaireFaqs } from '../../data/guide-questionnaire-faqs';
+
+const title = "How to answer a security questionnaire when you don't have a SOC 2 report yet";
+const description =
+  "How to answer an enterprise security questionnaire without a SOC 2 report: honest answers, a packet reviewers can check, and what to do if they still need one.";
+
+const siteUrl = new URL('/', Astro.site).href;
+const pageUrl = new URL('/guides/security-questionnaire-without-soc-2/', Astro.site).href;
+const suUrl = new URL(unblocker.path, Astro.site).href;
+
+// Article plus FAQPage. No ProfessionalService block, no dates we can't vouch for, no offers.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': siteUrl + '#org',
+      name: company.legalName,
+      alternateName: company.name,
+      url: siteUrl,
+      logo: new URL('/icon-512.png', Astro.site).href,
+    },
+    {
+      '@type': 'Article',
+      '@id': pageUrl + '#article',
+      headline: title,
+      description,
+      url: pageUrl,
+      mainEntityOfPage: { '@id': pageUrl + '#webpage' },
+      author: { '@id': siteUrl + '#org' },
+      publisher: { '@id': siteUrl + '#org' },
+      about: 'Answering enterprise security questionnaires without a SOC 2 report',
+    },
+    {
+      '@type': 'WebPage',
+      '@id': pageUrl + '#webpage',
+      url: pageUrl,
+      name: title,
+      description,
+      isPartOf: { '@id': siteUrl + '#org' },
+      mainEntity: { '@id': pageUrl + '#faq' },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': pageUrl + '#faq',
+      mainEntity: guideQuestionnaireFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <Header variant="unblocker" sectionBase={unblocker.path} />
+  <main id="main" tabindex="-1">
+    <article class="guide">
+      <header class="container guide-head">
+        <p class="eyebrow">Security Unblocker guide</p>
+        <h1>{title}</h1>
+        <p class="lead">
+          A buyer sent a long security questionnaire. You don't have a SOC 2 report, and the deal is waiting. You can still answer. Say what is true, state what isn't in place, and send a short packet a reviewer can check. This is not an audit, and it does not replace one.
+        </p>
+        <p>
+          So how do you answer a security questionnaire without a SOC 2 report? Say clearly that you do not have a SOC 2 report, then answer every other question from what you actually do today. A "yes" should point to current evidence. If a control is missing, say so and, if you give a fix, use a date you can meet. Don't invent answers, and don't present your cloud provider's report as your own. A questionnaire is not a SOC 2 report.
+        </p>
+      </header>
+
+      <div class="container guide-body">
+        <section aria-labelledby="can-answer">
+          <h2 id="can-answer">You can answer the questionnaire without a SOC 2 report</h2>
+          <p>
+            A security questionnaire is a self-assessment about how you operate today. A SOC 2 report is an examination by an independent CPA firm. If a form asks for a "SOC 2 certificate," note that SOC 2 is a report, not a certificate.
+          </p>
+          <p>When the form asks whether you have a SOC 2 report, say no plainly and early.</p>
+          <p>
+            A security reviewer is trying to learn four things: where customer data goes, who can see it, how you protect it, and what you do when something goes wrong. You do not need an audit report to describe those four things accurately. This guide is practical advice, not legal, compliance, or audit advice.
+          </p>
+        </section>
+
+        <section aria-labelledby="write-answers">
+          <h2 id="write-answers">How to write each answer</h2>
+
+          <h3>Say yes only when you can point to something current</h3>
+          <p>
+            Before writing "yes," check the actual setting or process. Name the system or process and point to current evidence: a dated configuration export, a live setting snapshot, a short policy your team follows, or a recent test record. If you have not checked the setting, it is not a yes yet. If a control covers some systems but not all, say which ones. A partial answer is fine.
+          </p>
+
+          <h3>If you don't do it, say so</h3>
+          <p>
+            Write "no," "not yet," or "partial," and state the gap plainly. If something else you really do reduces the same risk, you can mention it. If you include a fix date, pick one your team controls and can meet. Never describe a planned control as if it were done.
+          </p>
+
+          <h3>Things that should never appear in the form</h3>
+          <p>Cut all of these before sending:</p>
+          <ul>
+            <li>A "yes" for a control you only plan to add later.</li>
+            <li>Words like "compliant" or "certified" for a standard you have not been audited against.</li>
+            <li>"SOC 2 in progress," or a target audit date, when no audit has started.</li>
+            <li>Your cloud provider's SOC 2 report presented as your own.</li>
+            <li>Absolute words ("all," "every," "never") when any exception exists.</li>
+            <li>Guessed or invented answers.</li>
+          </ul>
+
+          <h3>Example answers (hypothetical, not a real company)</h3>
+          <p>Hypothetical samples for a generic B2B software team, not a Granite North customer.</p>
+          <div class="examples">
+            <div class="u-sample">
+              <div class="u-sample-head">
+                <p class="u-sample-title">Example 1: Evidence-backed yes</p>
+                <span class="u-chip is-neutral">Example</span>
+              </div>
+              <p><strong>Question:</strong> Is multi-factor authentication (MFA) enforced for all administrators with access to production infrastructure and source code?</p>
+              <p><strong>Answer:</strong> Yes. MFA is enforced for every account in our identity provider and GitHub organization. Evidence: dated MFA export and GitHub settings snapshot in the packet.</p>
+            </div>
+            <div class="u-sample">
+              <div class="u-sample-head">
+                <p class="u-sample-title">Example 2: Honest gap</p>
+                <span class="u-chip is-neutral">Example</span>
+              </div>
+              <p><strong>Question:</strong> Do you run formal quarterly access reviews for production systems and retain signed review logs?</p>
+              <p><strong>Answer:</strong> Not yet. Production access is limited to three engineers and reviewed when someone joins or leaves. We plan to start documented quarterly reviews next quarter.</p>
+            </div>
+          </div>
+
+          <h3>Keep repeated answers consistent</h3>
+          <p>MFA, encryption, backups, and access come up in several sections. Read across them before sending so your answers agree.</p>
+
+          <h3>SIG, CAIQ, or a custom spreadsheet</h3>
+          <p>
+            Use the same method for SIG, CAIQ, or a custom Excel or CSV workbook. Complete the buyer's exact version and stay inside the scope of your product. If a section does not apply, mark it not applicable and say why in one line.
+          </p>
+        </section>
+
+        <section aria-labelledby="what-to-send">
+          <h2 id="what-to-send">What to send with the answers</h2>
+          <p>
+            What should you send an enterprise buyer when you don't have a SOC 2 report? Send the completed questionnaire in their format, plus a short, private packet: a security overview, a simple data-flow picture, a list of outside services that handle customer data, dated proof of the controls that are on, and an attestation signed by your own officer. The packet should be something a reviewer can check. It is not an audit report.
+          </p>
+          <p>Here is what goes in it:</p>
+          <ol>
+            <li>The answered questionnaire, in the buyer's format.</li>
+            <li>A short executive summary of your security approach.</li>
+            <li>A picture of how data moves, plus your list of outside services.</li>
+            <li>Dated proof from real settings, plus short policies your team follows.</li>
+            <li>An attestation letter reviewed and signed by your own company officer.</li>
+          </ol>
+
+          <h3>The answered questionnaire, in their format</h3>
+          <p>Return the answers in the exact format the buyer sent, not a separate PDF the reviewer has to copy into their tracker.</p>
+
+          <h3>A short executive summary of your security approach</h3>
+          <p>
+            Write one or two plain pages covering where the product runs, access control, encryption, backups, incident response, and the fact that you do not have a SOC 2 report yet. Include only what is true today.
+          </p>
+
+          <h3>How data moves, and who else handles it</h3>
+          <p>
+            Include a simple architecture or data-flow diagram showing how customer data moves through your product. Pair it with a current list of outside services that store, move, or can read customer data, linking to each vendor's public security materials where available. The vendor list in the packet and the questionnaire must match.
+          </p>
+
+          <h3>Dated proof, not just policies</h3>
+          <p>Policies show what you require; dated settings show what is actually on. Pull dated snapshots or exports from your accounts:</p>
+          <ul>
+            <li>Code-review and branch-protection rules from GitHub or GitLab.</li>
+            <li>Cloud storage access, encryption, and administrator MFA settings.</li>
+            <li>Current access lists for your cloud environment, code repository, and workspace tools.</li>
+            <li>Recent dependency-scan results.</li>
+          </ul>
+
+          <h3>An attestation letter you review and sign</h3>
+          <p>
+            Include a short attestation letter, signed by an officer of your company, stating that the answers and packet accurately describe your systems and practices as of that date.
+          </p>
+          <p>
+            This letter is a self-signed statement from your company. It is not a SOC 2 report or an independent audit. Your own officer reviews and signs it. Granite North Advisors does not attest to, certify, or audit a customer's controls.
+          </p>
+          <p>
+            If someone suggests a bridge letter, know what it is for. A bridge letter covers the gap after an existing report ends, so a team that has never been audited has nothing to bridge from. No letter stands in for a report.
+          </p>
+
+          <h3>What not to attach</h3>
+          <p>
+            Leave out secrets, API keys, credentials, and unnecessary personal data. Share a vulnerability scan summary rather than the full output. Never attach anything you cannot explain and stand behind.
+          </p>
+        </section>
+
+        <section aria-labelledby="accept">
+          <h2 id="accept">Will the buyer accept this?</h2>
+          <p>
+            Only the buyer can say. Some early-stage deals move forward on an honest, evidence-backed questionnaire and packet. Some buyers will still require a SOC 2 report before a pilot, a contract, or production data. Ask the security reviewer what they need, and at which stage. Nothing in this guide changes that.
+          </p>
+
+          <h3>Ask what they actually need</h3>
+          <p>Ask the security reviewer or your champion three direct questions:</p>
+          <ul>
+            <li>Is a SOC 2 report required for a pilot, for contract signature, or for production data?</li>
+            <li>Will your team review a completed questionnaire with dated evidence and an officer-signed attestation letter?</li>
+            <li>If an exception is possible, who approves it?</li>
+          </ul>
+          <div class="u-sample note">
+            <div class="u-sample-head">
+              <p class="u-sample-title">Sample note you can adapt</p>
+              <span class="u-chip is-neutral">Hypothetical template</span>
+            </div>
+            <p>Hi [Name],</p>
+            <p>
+              We do not have a SOC 2 report yet. I completed your security questionnaire and attached a short security packet with our architecture overview, vendor list, dated control evidence, and a signed attestation letter from our team.
+            </p>
+            <p>
+              Can your security reviewer evaluate this packet for the [pilot / initial rollout], or is a SOC 2 report required at this stage?
+            </p>
+          </div>
+
+          <h3>If they still require the report</h3>
+          <p>
+            Be direct. Do not ask a buyer to skip their policy, and do not promise a report date you do not have. If it fits, discuss a narrower pilot on test data, agree on controls to add first, or reconnect once you have a real audit timeline.
+          </p>
+        </section>
+
+        <section aria-labelledby="keep">
+          <h2 id="keep">Keep the packet for the next questionnaire</h2>
+          <p>
+            The next buyer will ask most of the same questions. Keep your approved answers, overview, data-flow diagram, vendor list, and dated evidence in one folder you control, and update it when your product changes.
+          </p>
+          <p>
+            If you later pursue a full audit, this organized kit can be useful. That does not make today's packet an audit, and it does not complete one.
+          </p>
+        </section>
+
+        <section aria-labelledby="guide-faq">
+          <h2 id="guide-faq">Frequently asked questions</h2>
+          <div class="faq-list">
+            {guideQuestionnaireFaqs.map((item) => (
+              <details name="guide-faq">
+                <summary>
+                  <span>{item.q}</span>
+                  <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M5 8 L10 13 L15 8" />
+                  </svg>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section class="building on-dark" aria-labelledby="building-title">
+        <div class="container inner">
+          <h2 id="building-title">A note on what we are building</h2>
+          <p>
+            Security Unblocker is being built by Granite North Advisors for early-stage B2B software teams answering enterprise security questionnaires before they have a SOC 2 report. The goal is a draft of the buyer's questionnaire checked against your real setup, plus a security packet you review and send.
+          </p>
+          <p>
+            Security Unblocker is in development and is not available yet. It is not a SOC 2 report, and Granite North Advisors does not attest to your controls. You review every answer before anything goes to a buyer. Joining the beta waitlist is free, and nothing is charged to join.
+          </p>
+          <a class="u-btn u-btn-primary" href={suUrl}>See Security Unblocker and join the free beta waitlist</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <Footer variant="unblocker" />
+</Base>
+
+<style>
+  .guide-head {
+    padding-top: 64px;
+    padding-bottom: 8px;
+    max-width: calc(820px + 2 * var(--gutter));
+  }
+
+  .guide-head h1 {
+    margin: 12px 0 24px;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .guide-head .lead {
+    font-size: var(--text-lead);
+    color: var(--color-ink);
+  }
+
+  .guide-body {
+    max-width: calc(820px + 2 * var(--gutter));
+    padding-bottom: 72px;
+  }
+
+  .guide p,
+  .guide li {
+    color: var(--color-body);
+  }
+
+  .guide-head p + p,
+  .guide-body p + p {
+    margin-top: 16px;
+  }
+
+  .guide-body h2 {
+    margin: 64px 0 20px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--text-h2);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .guide-body h3 {
+    margin: 36px 0 12px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 23px;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .guide-body ul,
+  .guide-body ol {
+    margin: 12px 0 0;
+    padding-left: 24px;
+    font-size: var(--text-list);
+  }
+
+  .guide-body li + li { margin-top: 8px; }
+
+  .examples {
+    margin-top: 16px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .u-sample p + p { margin-top: 10px; }
+
+  .note { margin-top: 20px; }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  details {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    padding: 14px 24px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  .chev {
+    flex: none;
+    color: var(--color-muted);
+    transition: transform 0.2s ease;
+  }
+
+  details[open] .chev { transform: rotate(180deg); color: var(--color-accent); }
+
+  details p {
+    margin: 0;
+    padding: 0 24px 22px;
+    max-width: 68ch;
+  }
+
+  .building {
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+  }
+
+  .building .inner {
+    max-width: calc(820px + 2 * var(--gutter));
+    padding-top: 72px;
+    padding-bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .building h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: var(--text-h2);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+
+  .building p {
+    margin: 0;
+    color: var(--color-on-dark-body);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chev { transition: none; }
+  }
+</style>
