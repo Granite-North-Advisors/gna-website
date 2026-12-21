@@ -7,18 +7,23 @@ interface Props {
   base?: string;
   /** Use Security Unblocker in-page links instead of the home-page sections. */
   variant?: 'home' | 'unblocker';
+  /**
+   * For Security Unblocker pages other than /security-unblocker/ itself (for example a guide):
+   * prefix the in-page section links with the Security Unblocker path so they still work.
+   */
+  sectionBase?: string;
 }
-const { base = '', variant = 'home' } = Astro.props;
+const { base = '', variant = 'home', sectionBase = '' } = Astro.props;
 
 const onUnblocker = variant === 'unblocker';
 
 const links = onUnblocker
   ? [
-      { href: '#top', label: unblocker.name, current: true },
-      { href: '#how', label: 'How it works', current: false },
-      { href: '#pricing', label: 'Pricing', current: false },
-      { href: '#faq', label: 'FAQ', current: false },
-      { href: '#waitlist', label: 'Join waitlist', current: false },
+      { href: `${sectionBase}#top`, label: unblocker.name, current: !sectionBase },
+      { href: `${sectionBase}#how`, label: 'How it works', current: false },
+      { href: `${sectionBase}#pricing`, label: 'Pricing', current: false },
+      { href: `${sectionBase}#faq`, label: 'FAQ', current: false },
+      { href: `${sectionBase}#waitlist`, label: 'Join waitlist', current: false },
     ]
   : [
       { href: `${base}#services`, label: 'What we do', current: false },
@@ -28,7 +33,7 @@ const links = onUnblocker
       { href: unblocker.path, label: unblocker.name, current: false },
     ];
 
-const brandHref = onUnblocker ? '#top' : base ? '/' : '#top';
+const brandHref = onUnblocker ? sectionBase || '#top' : base ? '/' : '#top';
 ---
 <header class="site-header">
   <div class="container bar">

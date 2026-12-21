@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 
 // Build date, so search engines can see when pages last changed.
 const lastmod = new Date().toISOString().slice(0, 10);
-const paths = ['/', '/security-unblocker/'];
+const paths = ['/', '/security-unblocker/', '/guides/security-questionnaire-without-soc-2/'];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = paths
